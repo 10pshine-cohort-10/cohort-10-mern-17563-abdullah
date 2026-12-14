@@ -5,6 +5,8 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const pool = require('./config/db');
+const logger = require('./config/logger');
+const httpLogger = require('./middleware/httpLogger');
 
 const app = express();
 
@@ -16,14 +18,17 @@ app.use(cors({
 }));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(httpLogger);
 
 // Health check
 app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// TODO: Mount route files here in future PRs
-// app.use('/api/auth', require('./routes/authRoutes'));
+const authRoutes = require('./routes/authRoutes');
+
+// Routes
+app.use('/api/auth', authRoutes);
 // app.use('/api/notes', require('./routes/notesRoutes'));
 
 // 404 handler for unknown routes
@@ -31,17 +36,27 @@ app.use((req, res) => {
     res.status(404).json({ success: false, message: `Route ${req.originalUrl} not found` });
 });
 
+// Global error handler
+app.use((err, req, res, next) => {
+    (req.log || logger).error({ err }, 'Unhandled error');
+    const status = err.statusCode || 500;
+    res.status(status).json({
+        success: false,
+        message: err.message || 'Internal server error',
+    });
+});
+
 const PORT = process.env.PORT || 5000;
 
 async function start() {
     try {
         await pool.query('SELECT 1');
-        console.log(`MySQL connected: ${process.env.MYSQL_DATABASE}`);
+        logger.info(`MySQL connected: ${process.env.MYSQL_DATABASE}`);
         app.listen(PORT, () => {
-            console.log(`Server running on port ${PORT}`);
+            logger.info(`Server running on port ${PORT}`);
         });
     } catch (err) {
-        console.error('MySQL connection failed:', err.code || err.message);
+        logger.error({ err }, 'MySQL connection failed');
         process.exit(1);
     }
 }

@@ -7,7 +7,7 @@ const pool = require('../config/db');
 async function findByEmail(email) {
     try {
         const [rows] = await pool.query(
-            'SELECT id, name, email, password, created_at FROM users WHERE email = ?',
+            'SELECT id, name, email, password_hash AS password, created_at FROM users WHERE email = ?',
             [email]
         );
         return rows[0] || null;
@@ -39,7 +39,7 @@ async function findById(id) {
 async function create({ name, email, password }) {
     try {
         const [result] = await pool.query(
-            'INSERT INTO users (name, email, password) VALUES (?, ?, ?)',
+            'INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)',
             [name, email, password]
         );
         return findById(result.insertId);

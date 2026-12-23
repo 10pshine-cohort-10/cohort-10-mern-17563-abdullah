@@ -26,10 +26,11 @@ app.get('/api/health', (req, res) => {
 });
 
 const authRoutes = require('./routes/authRoutes');
+const notesRoutes = require('./routes/notesRoutes');
 
 // Routes
 app.use('/api/auth', authRoutes);
-// app.use('/api/notes', require('./routes/notesRoutes'));
+app.use('/api/notes', notesRoutes);
 
 // 404 handler for unknown routes
 app.use((req, res) => {

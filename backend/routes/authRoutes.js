@@ -10,3 +10,4 @@ router.get('/me', authenticate, authController.getMe);
 router.post('/logout', authenticate, authController.logout);
 
 module.exports = router;
+

@@ -1,30 +1,45 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider } from './context/AuthContext';
+import ProtectedRoute from './components/ProtectedRoute';
+import PublicRoute from './components/PublicRoute';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
 
 function App() {
   return (
-    <BrowserRouter>
-      <div className="app">
+    <AuthProvider>
+      <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Home />} />
-          {/* Future routes will be added in upcoming PRs */}
-          {/* <Route path="/login" element={<Login />} /> */}
-          {/* <Route path="/register" element={<Register />} /> */}
-          {/* <Route path="/dashboard" element={<Dashboard />} /> */}
+          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route
+            path="/login"
+            element={
+              <PublicRoute>
+                <LoginPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path="/register"
+            element={
+              <PublicRoute>
+                <RegisterPage />
+              </PublicRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>
-      </div>
-    </BrowserRouter>
-  );
-}
-
-function Home() {
-  return (
-    <div style={{ textAlign: 'center', marginTop: '4rem' }}>
-      <h1>📝 Notes App</h1>
-      <p>Full-stack Notes Application — 10Pearls SHINE Cohort 10</p>
-      <p style={{ color: '#888', marginTop: '1rem' }}>
-        Authentication & Notes UI coming in next PRs...
-      </p>
-    </div>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
 
